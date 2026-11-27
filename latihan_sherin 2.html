@@ -1,0 +1,1056 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POS - Sistem Kasir</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    margin: 0;
+    padding: 20px;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+h1 {
+    color: #1d4ed8;
+}
+
+.subtitle {
+    color: #64748b;
+}
+
+.nav {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
+
+.nav button {
+    background: #64748b;
+}
+
+.nav button.active {
+    background: #2563eb;
+}
+
+.card, .box {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px #00000010;
+}
+
+.dashboard {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.dashboard .card {
+    flex: 1;
+    min-width: 170px;
+}
+
+.dashboard h3 {
+    font-size: 14px;
+    color: #64748b;
+}
+
+.dashboard p {
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+input, select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+button {
+    border: none;
+    padding: 10px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: white;
+    margin-top: 10px;
+}
+
+button:hover {
+    opacity: .85;
+}
+
+.primary { background: #2563eb; }
+.success { background: #16a34a; }
+.warning { background: #f59e0b; }
+.danger { background: #dc2626; }
+.secondary { background: #64748b; }
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+th {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.total-box {
+    background: #eff6ff;
+    padding: 18px;
+    border-radius: 8px;
+    margin-top: 15px;
+}
+
+.total-box h2 {
+    color: #1d4ed8;
+}
+
+.hidden {
+    display: none;
+}
+
+.empty {
+    text-align: center;
+    color: #64748b;
+}
+
+@media(max-width: 600px) {
+    body { padding: 10px; }
+    .form-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>POS - Point of Sale</h1>
+<p class="subtitle">Sistem Inventory dan Penjualan Barang</p>
+
+<!-- NAVIGASI -->
+<div class="nav">
+    <button class="active" onclick="bukaHalaman('kasir', this)">
+        Halaman Kasir
+    </button>
+
+    <button onclick="bukaHalaman('inventory', this)">
+        Manajemen Inventory
+    </button>
+</div>
+
+<!-- ================= KASIR ================= -->
+
+<section id="halamanKasir">
+
+<div class="dashboard">
+
+    <div class="card">
+        <h3>Total Jenis Barang</h3>
+        <p id="jumlahJenis">0</p>
+    </div>
+
+    <div class="card">
+        <h3>Total Stok</h3>
+        <p id="jumlahStok">0</p>
+    </div>
+
+</div>
+
+<div class="box">
+
+<h2>Transaksi Penjualan</h2>
+
+<div class="form-grid">
+
+    <div>
+        <label>Pilih Barang</label>
+        <select id="pilihBarang">
+            <option value="">-- Pilih Barang --</option>
+        </select>
+    </div>
+
+    <div>
+        <label>Harga Satuan</label>
+        <input type="text" id="hargaBarang" readonly>
+    </div>
+
+    <div>
+        <label>Jumlah Beli</label>
+        <input type="number" id="jumlahBeli" min="1" value="1">
+    </div>
+
+    <div>
+        <label>Subtotal</label>
+        <input type="text" id="subtotalBarang" readonly>
+    </div>
+
+</div>
+
+<button class="primary" onclick="tambahKeranjang()">
+    + Tambah ke Keranjang
+</button>
+
+</div>
+
+<!-- KERANJANG -->
+
+<div class="box">
+
+<h2>Keranjang Belanja</h2>
+
+<div class="table-scroll">
+<table>
+
+<thead>
+<tr>
+    <th>No</th>
+    <th>Nama Barang</th>
+    <th>Harga</th>
+    <th>Jumlah</th>
+    <th>Subtotal</th>
+    <th>Aksi</th>
+</tr>
+</thead>
+
+<tbody id="tabelKeranjang">
+<tr>
+    <td colspan="6" class="empty">
+        Keranjang masih kosong
+    </td>
+</tr>
+</tbody>
+
+</table>
+</div>
+
+<div class="total-box">
+    <h3>Total Belanja</h3>
+    <h2 id="totalBelanja">Rp0</h2>
+</div>
+
+</div>
+
+<!-- PEMBAYARAN -->
+
+<div class="box">
+
+<h2>Pembayaran</h2>
+
+<label>Uang Dibayarkan (Rp)</label>
+<input type="number" id="uangBayar" min="0"
+placeholder="Masukkan nominal pembayaran">
+
+<label style="margin-top:15px">Uang Kembalian</label>
+<input type="text" id="uangKembalian" value="Rp0" readonly>
+
+<button class="success" onclick="prosesPembayaran()">
+    Proses Pembayaran
+</button>
+
+<button class="secondary" onclick="kosongkanKeranjang()">
+    Batalkan Transaksi
+</button>
+
+</div>
+
+</section>
+
+<!-- ================= INVENTORY ================= -->
+
+<section id="halamanInventory" class="hidden">
+
+<div class="dashboard">
+
+    <div class="card">
+        <h3>Jenis Barang</h3>
+        <p id="totalBarang">0</p>
+    </div>
+
+    <div class="card">
+        <h3>Total Stok</h3>
+        <p id="totalNilaiStok">0</p>
+    </div>
+
+</div>
+
+<div class="box">
+
+<h2 id="judulForm">Tambah Barang</h2>
+
+<form id="formBarang">
+
+<div class="form-grid">
+
+    <div>
+        <label>Nama Barang</label>
+        <input type="text" id="nama" required>
+    </div>
+
+    <div>
+        <label>Harga Satuan</label>
+        <input type="number" id="harga" min="0" required>
+    </div>
+
+    <div>
+        <label>Jumlah Stok</label>
+        <input type="number" id="stok" min="0" required>
+    </div>
+
+</div>
+
+<button type="submit" class="primary" id="btnSimpan">
+    Tambah Barang
+</button>
+
+<button type="button" class="secondary hidden"
+id="btnBatal" onclick="batalEdit()">
+    Batal
+</button>
+
+</form>
+
+</div>
+
+<div class="box">
+
+<h2>Daftar Inventory</h2>
+
+<input type="text" id="search"
+placeholder="Cari nama barang...">
+
+<div class="table-scroll">
+<table>
+
+<thead>
+<tr>
+    <th>No</th>
+    <th>Nama Barang</th>
+    <th>Harga</th>
+    <th>Stok</th>
+    <th>Aksi</th>
+</tr>
+</thead>
+
+<tbody id="tabelBarang"></tbody>
+
+</table>
+</div>
+
+</div>
+
+</section>
+
+<!-- RIWAYAT TRANSAKSI -->
+
+<div class="box">
+
+<h2>Riwayat Transaksi</h2>
+
+<div class="table-scroll">
+<table>
+
+<thead>
+<tr>
+    <th>No</th>
+    <th>Waktu</th>
+    <th>Total Belanja</th>
+    <th>Bayar</th>
+    <th>Kembalian</th>
+</tr>
+</thead>
+
+<tbody id="riwayatTransaksi"></tbody>
+
+</table>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+// DATA INVENTORY
+let barang = JSON.parse(
+    localStorage.getItem("inventory")
+) || [
+    {id:1, nama:"Indomie Goreng", harga:3600, stok:20},
+    {id:2, nama:"Galon", harga:21000, stok:10},
+    {id:3, nama:"Gas LPG 3Kg", harga:23000, stok:15}
+];
+
+// DATA KERANJANG
+let keranjang = [];
+
+// DATA RIWAYAT
+let riwayat = JSON.parse(
+    localStorage.getItem("riwayatPOS")
+) || [];
+
+let editId = null;
+
+// FORMAT RUPIAH
+function rupiah(angka) {
+    return new Intl.NumberFormat("id-ID", {
+        style:"currency",
+        currency:"IDR",
+        maximumFractionDigits:0
+    }).format(angka);
+}
+
+// SIMPAN DATA
+function simpanData() {
+    localStorage.setItem("inventory", JSON.stringify(barang));
+    localStorage.setItem("riwayatPOS", JSON.stringify(riwayat));
+}
+
+// NAVIGASI
+function bukaHalaman(halaman, tombol) {
+
+    document.getElementById("halamanKasir")
+        .classList.toggle("hidden", halaman !== "kasir");
+
+    document.getElementById("halamanInventory")
+        .classList.toggle("hidden", halaman !== "inventory");
+
+    document.querySelectorAll(".nav button").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    tombol.classList.add("active");
+
+    tampilkanBarang();
+    updateKasir();
+}
+
+// DASHBOARD
+function updateDashboard() {
+
+    document.getElementById("totalBarang").textContent =
+        barang.length;
+
+    document.getElementById("totalNilaiStok").textContent =
+        barang.reduce((a,b) => a+b.stok, 0);
+
+    document.getElementById("jumlahJenis").textContent =
+        barang.length;
+
+    document.getElementById("jumlahStok").textContent =
+        barang.reduce((a,b) => a+b.stok, 0);
+}
+
+// DROPDOWN BARANG
+function updatePilihanBarang() {
+
+    const select = document.getElementById("pilihBarang");
+    const nilaiLama = select.value;
+
+    select.innerHTML =
+        '<option value="">-- Pilih Barang --</option>';
+
+    barang.forEach(item => {
+
+        if(item.stok > 0) {
+
+            select.innerHTML += `
+                <option value="${item.id}">
+                    ${escapeHTML(item.nama)} - ${rupiah(item.harga)}
+                    (Stok: ${item.stok})
+                </option>
+            `;
+
+        }
+    });
+
+    if(barang.some(item => item.id == nilaiLama && item.stok > 0)) {
+        select.value = nilaiLama;
+    }
+
+    hitungSubtotal();
+}
+
+// ESCAPE HTML
+function escapeHTML(teks) {
+    return String(teks).replace(/[&<>"']/g, c => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[c]);
+}
+
+// PILIH BARANG
+document.getElementById("pilihBarang")
+.addEventListener("change", hitungSubtotal);
+
+// HITUNG SUBTOTAL
+document.getElementById("jumlahBeli")
+.addEventListener("input", hitungSubtotal);
+
+function hitungSubtotal() {
+
+    const id = Number(
+        document.getElementById("pilihBarang").value
+    );
+
+    const jumlah = Number(
+        document.getElementById("jumlahBeli").value
+    );
+
+    const item = barang.find(b => b.id === id);
+
+    const harga = item ? item.harga : 0;
+
+    document.getElementById("hargaBarang").value =
+        rupiah(harga);
+
+    document.getElementById("subtotalBarang").value =
+        rupiah(harga * Math.max(0, jumlah));
+}
+
+// TAMBAH KERANJANG
+function tambahKeranjang() {
+
+    const id = Number(
+        document.getElementById("pilihBarang").value
+    );
+
+    const jumlah = Number(
+        document.getElementById("jumlahBeli").value
+    );
+
+    const item = barang.find(b => b.id === id);
+
+    if(!item) {
+        alert("Silakan pilih barang!");
+        return;
+    }
+
+    if(!Number.isInteger(jumlah) || jumlah <= 0) {
+        alert("Jumlah pembelian tidak valid!");
+        return;
+    }
+
+    const sudahAda = keranjang.find(b => b.id === id);
+
+    const jumlahTotal = jumlah +
+        (sudahAda ? sudahAda.jumlah : 0);
+
+    if(jumlahTotal > item.stok) {
+        alert("Stok barang tidak mencukupi!");
+        return;
+    }
+
+    if(sudahAda) {
+        sudahAda.jumlah += jumlah;
+    } else {
+        keranjang.push({
+            id:item.id,
+            nama:item.nama,
+            harga:item.harga,
+            jumlah:jumlah
+        });
+    }
+
+    tampilkanKeranjang();
+
+    document.getElementById("jumlahBeli").value = 1;
+    hitungSubtotal();
+}
+
+// TAMPILKAN KERANJANG
+function tampilkanKeranjang() {
+
+    const tabel = document.getElementById("tabelKeranjang");
+
+    tabel.innerHTML = "";
+
+    if(keranjang.length === 0) {
+        tabel.innerHTML = `
+            <tr>
+                <td colspan="6" class="empty">
+                    Keranjang masih kosong
+                </td>
+            </tr>
+        `;
+    }
+
+    keranjang.forEach((item,index) => {
+
+        tabel.innerHTML += `
+            <tr>
+                <td>${index+1}</td>
+                <td>${escapeHTML(item.nama)}</td>
+                <td>${rupiah(item.harga)}</td>
+                <td>
+                    <input type="number"
+                        min="1"
+                        max="${barang.find(b=>b.id===item.id)?.stok || 0}"
+                        value="${item.jumlah}"
+                        style="width:75px"
+                        onchange="ubahJumlah(${item.id},this.value)">
+                </td>
+                <td>${rupiah(item.harga*item.jumlah)}</td>
+                <td>
+                    <button class="danger"
+                        onclick="hapusKeranjang(${item.id})">
+                        Hapus
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+
+    const total = hitungTotal();
+
+    document.getElementById("totalBelanja").textContent =
+        rupiah(total);
+
+    hitungKembalian();
+}
+
+// HITUNG TOTAL
+function hitungTotal() {
+
+    return keranjang.reduce(
+        (total,item) =>
+        total + item.harga * item.jumlah, 0
+    );
+}
+
+// UBAH JUMLAH
+function ubahJumlah(id, nilai) {
+
+    const jumlah = Number(nilai);
+
+    const item = keranjang.find(b => b.id === id);
+    const stok = barang.find(b => b.id === id);
+
+    if(!item || !stok) return;
+
+    if(!Number.isInteger(jumlah) ||
+       jumlah < 1 || jumlah > stok.stok) {
+
+        alert("Jumlah melebihi stok atau tidak valid!");
+
+        tampilkanKeranjang();
+        return;
+    }
+
+    item.jumlah = jumlah;
+
+    tampilkanKeranjang();
+}
+
+// HAPUS KERANJANG
+function hapusKeranjang(id) {
+
+    keranjang = keranjang.filter(b => b.id !== id);
+
+    tampilkanKeranjang();
+}
+
+// HITUNG KEMBALIAN
+document.getElementById("uangBayar")
+.addEventListener("input", hitungKembalian);
+
+function hitungKembalian() {
+
+    const bayar = Number(
+        document.getElementById("uangBayar").value
+    ) || 0;
+
+    const total = hitungTotal();
+
+    const kembalian = bayar - total;
+
+    document.getElementById("uangKembalian").value =
+        rupiah(Math.max(0,kembalian));
+}
+
+// PROSES PEMBAYARAN
+function prosesPembayaran() {
+
+    if(keranjang.length === 0) {
+        alert("Keranjang masih kosong!");
+        return;
+    }
+
+    const total = hitungTotal();
+
+    const bayar = Number(
+        document.getElementById("uangBayar").value
+    );
+
+    if(!Number.isSafeInteger(bayar) || bayar < total) {
+        alert("Uang pembayaran tidak mencukupi!");
+        return;
+    }
+
+    // CEK STOK SEKALI LAGI
+    for(const item of keranjang) {
+
+        const stok = barang.find(b => b.id === item.id);
+
+        if(!stok || item.jumlah > stok.stok) {
+            alert("Stok " + item.nama + " tidak mencukupi!");
+            return;
+        }
+    }
+
+    const transaksi = {
+        tanggal:new Date().toLocaleString("id-ID"),
+        barang:keranjang.map(item => ({...item})),
+        total:total,
+        bayar:bayar,
+        kembalian:bayar-total
+    };
+
+    // KURANGI STOK
+    keranjang.forEach(item => {
+
+        const stok = barang.find(b => b.id === item.id);
+
+        stok.stok -= item.jumlah;
+
+    });
+
+    riwayat.unshift(transaksi);
+
+    simpanData();
+
+    alert("Pembayaran berhasil!\nTotal: " +
+        rupiah(total) +
+        "\nKembalian: " + rupiah(bayar-total));
+
+    tampilkanStruk(transaksi);
+
+    keranjang = [];
+
+    document.getElementById("uangBayar").value = "";
+    document.getElementById("uangKembalian").value = "Rp0";
+
+    tampilkanKeranjang();
+    tampilkanBarang();
+    updatePilihanBarang();
+    tampilkanRiwayat();
+}
+
+// BATAL TRANSAKSI
+function kosongkanKeranjang() {
+
+    if(!confirm("Batalkan seluruh transaksi?")) return;
+
+    keranjang = [];
+
+    document.getElementById("uangBayar").value = "";
+
+    tampilkanKeranjang();
+}
+
+// CETAK STRUK
+function tampilkanStruk(data) {
+
+    const isiBarang = data.barang.map(item => `
+        <tr>
+            <td>${escapeHTML(item.nama)}</td>
+            <td>${item.jumlah}</td>
+            <td>${rupiah(item.harga*item.jumlah)}</td>
+        </tr>
+    `).join("");
+
+    const struk = `
+    <html>
+    <head>
+        <title>Struk Pembayaran</title>
+        <style>
+            body {
+                font-family: Arial;
+                padding: 20px;
+            }
+            h2, p {text-align:center;}
+            table {
+                width:100%;
+                border-collapse:collapse;
+            }
+            td {
+                padding:8px 0;
+                border-bottom:1px dashed #aaa;
+            }
+        </style>
+    </head>
+    <body>
+        <h2>TOKO INVENTORY</h2>
+        <p>Struk Pembayaran</p>
+        <p>${escapeHTML(data.tanggal)}</p>
+        <hr>
+        <table>${isiBarang}</table>
+        <hr>
+        <p>Total: ${rupiah(data.total)}</p>
+        <p>Bayar: ${rupiah(data.bayar)}</p>
+        <p>Kembalian: ${rupiah(data.kembalian)}</p>
+        <hr>
+        <p>Terima kasih telah berbelanja!</p>
+        <script>
+            window.onload = function() {
+                window.print();
+            };
+        <\/script>
+    </body>
+    </html>`;
+
+    const jendela = window.open("", "_blank");
+
+    if(jendela) {
+        jendela.document.write(struk);
+        jendela.document.close();
+    } else {
+        alert("Izinkan pop-up browser untuk mencetak struk.");
+    }
+}
+
+// RIWAYAT
+function tampilkanRiwayat() {
+
+    const tabel = document.getElementById("riwayatTransaksi");
+
+    tabel.innerHTML = "";
+
+    if(riwayat.length === 0) {
+        tabel.innerHTML = `
+            <tr><td colspan="5" class="empty">
+                Belum ada transaksi
+            </td></tr>
+        `;
+        return;
+    }
+
+    riwayat.forEach((item,index) => {
+
+        tabel.innerHTML += `
+            <tr>
+                <td>${index+1}</td>
+                <td>${escapeHTML(item.tanggal)}</td>
+                <td>${rupiah(item.total)}</td>
+                <td>${rupiah(item.bayar)}</td>
+                <td>${rupiah(item.kembalian)}</td>
+            </tr>
+        `;
+    });
+}
+
+// ================= INVENTORY CRUD =================
+
+// TAMPILKAN BARANG
+function tampilkanBarang() {
+
+    const tabel = document.getElementById("tabelBarang");
+
+    const keyword = document.getElementById("search")
+        .value.toLowerCase();
+
+    tabel.innerHTML = "";
+
+    const hasil = barang.filter(item =>
+        item.nama.toLowerCase().includes(keyword)
+    );
+
+    hasil.forEach((item,index) => {
+
+        tabel.innerHTML += `
+            <tr>
+                <td>${index+1}</td>
+                <td>${escapeHTML(item.nama)}</td>
+                <td>${rupiah(item.harga)}</td>
+                <td>${item.stok}</td>
+                <td>
+                    <button class="warning"
+                        onclick="editBarang(${item.id})">
+                        Edit
+                    </button>
+
+                    <button class="danger"
+                        onclick="hapusBarang(${item.id})">
+                        Hapus
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+
+    updateDashboard();
+    updatePilihanBarang();
+}
+
+// TAMBAH DAN UPDATE
+document.getElementById("formBarang")
+.addEventListener("submit",function(e) {
+
+    e.preventDefault();
+
+    const nama = document.getElementById("nama").value.trim();
+    const harga = Number(document.getElementById("harga").value);
+    const stok = Number(document.getElementById("stok").value);
+
+    if(!nama ||
+       !Number.isSafeInteger(harga) ||
+       !Number.isSafeInteger(stok) ||
+       harga < 0 || stok < 0) {
+        alert("Data barang tidak valid!");
+        return;
+    }
+
+    if(editId !== null) {
+
+        const item = barang.find(b => b.id === editId);
+
+        if(item) {
+            item.nama = nama;
+            item.harga = harga;
+            item.stok = stok;
+        }
+
+        alert("Data berhasil diperbarui!");
+
+    } else {
+
+        barang.push({
+            id:barang.length
+                ? Math.max(...barang.map(b=>b.id))+1
+                : 1,
+            nama:nama,
+            harga:harga,
+            stok:stok
+        });
+
+        alert("Barang berhasil ditambahkan!");
+    }
+
+    simpanData();
+    batalEdit();
+    tampilkanBarang();
+});
+
+// EDIT
+function editBarang(id) {
+
+    const item = barang.find(b => b.id === id);
+
+    if(!item) return;
+
+    if(keranjang.some(b => b.id === id)) {
+        alert("Selesaikan transaksi barang ini sebelum mengeditnya.");
+        return;
+    }
+
+    editId = id;
+
+    document.getElementById("nama").value = item.nama;
+    document.getElementById("harga").value = item.harga;
+    document.getElementById("stok").value = item.stok;
+
+    document.getElementById("judulForm").textContent =
+        "Edit Barang";
+
+    document.getElementById("btnSimpan").textContent =
+        "Simpan Perubahan";
+
+    document.getElementById("btnBatal").classList.remove("hidden");
+}
+
+// HAPUS
+function hapusBarang(id) {
+
+    if(keranjang.some(b => b.id === id)) {
+        alert("Hapus barang dari keranjang terlebih dahulu!");
+        return;
+    }
+
+    if(!confirm("Yakin ingin menghapus barang?")) return;
+
+    barang = barang.filter(b => b.id !== id);
+
+    simpanData();
+    tampilkanBarang();
+}
+
+// BATAL EDIT
+function batalEdit() {
+
+    editId = null;
+
+    document.getElementById("formBarang").reset();
+
+    document.getElementById("judulForm").textContent =
+        "Tambah Barang";
+
+    document.getElementById("btnSimpan").textContent =
+        "Tambah Barang";
+
+    document.getElementById("btnBatal").classList.add("hidden");
+}
+
+// PENCARIAN
+document.getElementById("search")
+.addEventListener("input",tampilkanBarang);
+
+// UPDATE KASIR
+function updateKasir() {
+    updateDashboard();
+    updatePilihanBarang();
+    tampilkanKeranjang();
+    tampilkanRiwayat();
+}
+
+// JALANKAN APLIKASI
+tampilkanBarang();
+updateKasir();
+
+</script>
+
+</body>
+</html>
